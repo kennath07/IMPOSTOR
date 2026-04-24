@@ -1,0 +1,383 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<link rel="manifest" href="manifest.json">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Impostor">
+<title>IMPOSTOR</title>
+<link href="https://fonts.googleapis.com/css2?family=Courier+Prime:wght@400;700&family=IM+Fell+English:ital@0;1&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+:root{
+  --bg:#0a0e27;--text:#e8e8e8;--muted:#7a7a8a;
+  --gold:#d4af37;--red:#c0392b;--green:#27ae60;
+  --border:rgba(212,175,55,0.2);--card:rgba(255,255,255,0.03);
+}
+html,body{height:100%;width:100%;overflow-x:hidden}
+body{
+  background:var(--bg);color:var(--text);
+  font-family:'Courier Prime',monospace;
+  display:flex;align-items:flex-start;justify-content:center;
+  min-height:100vh;
+}
+.app{width:100%;max-width:480px;min-height:100vh;display:flex;flex-direction:column;padding:3rem 1.5rem 4rem}
+.screen{display:none;flex-direction:column;align-items:center;flex:1;width:100%;animation:fadeIn 0.3s ease}
+.screen.active{display:flex}
+@keyframes fadeIn{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:translateY(0)}}
+
+h1{font-family:'IM Fell English',serif;font-size:3rem;letter-spacing:0.15em;color:var(--gold);text-align:center;line-height:1}
+.subtitle{color:var(--muted);font-size:0.75rem;letter-spacing:0.2em;text-transform:uppercase;margin-top:0.5rem;text-align:center}
+h2{font-size:0.85rem;letter-spacing:0.25em;text-transform:uppercase;color:var(--muted);font-weight:400;margin-bottom:1.75rem;text-align:center}
+
+.btn{
+  width:100%;background:transparent;border:1px solid var(--gold);color:var(--gold);
+  font-family:'Courier Prime',monospace;font-size:0.9rem;letter-spacing:0.2em;
+  text-transform:uppercase;padding:1.1rem 2rem;cursor:pointer;transition:all 0.2s;
+  margin-top:0.75rem;touch-action:manipulation;-webkit-appearance:none;appearance:none;
+  border-radius:0;
+}
+.btn:active{transform:scale(0.98);background:rgba(212,175,55,0.12)}
+.btn:disabled{opacity:0.25;cursor:not-allowed;transform:none}
+.btn-ghost{border-color:rgba(255,255,255,0.12);color:var(--muted)}
+.btn-ghost:active{background:rgba(255,255,255,0.04)}
+.btn-danger{border-color:var(--red);color:var(--red)}
+.btn-danger:active{background:rgba(192,57,43,0.1)}
+
+.form-group{width:100%;margin-bottom:1.4rem}
+label{display:block;font-size:0.7rem;letter-spacing:0.2em;text-transform:uppercase;color:var(--muted);margin-bottom:0.5rem}
+input[type=number],input[type=text]{
+  width:100%;background:rgba(255,255,255,0.03);border:1px solid var(--border);
+  color:var(--text);font-family:'Courier Prime',monospace;font-size:1rem;
+  padding:0.85rem 1rem;outline:none;transition:border-color 0.2s;
+  border-radius:0;-webkit-appearance:none;appearance:none;
+}
+input:focus{border-color:rgba(212,175,55,0.5)}
+.error-text{color:var(--red);font-size:0.72rem;margin-top:0.35rem;letter-spacing:0.05em;min-height:1.1rem}
+
+.names-list{width:100%;display:flex;flex-direction:column;gap:0.5rem}
+.name-row{display:flex;align-items:center;gap:0.6rem}
+.name-num{width:20px;font-size:0.7rem;color:var(--muted);text-align:right;flex-shrink:0}
+.name-row input{flex:1}
+
+.theme-header{display:flex;justify-content:space-between;align-items:center;width:100%;margin-bottom:0.5rem}
+.theme-header-label{font-size:0.7rem;letter-spacing:0.2em;text-transform:uppercase;color:var(--muted)}
+.theme-toggle-all{font-size:0.65rem;letter-spacing:0.1em;text-transform:uppercase;color:rgba(212,175,55,0.5);cursor:pointer;padding:0.2rem 0;border:none;background:none;font-family:'Courier Prime',monospace}
+.theme-toggle-all:active{color:var(--gold)}
+.theme-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:0.4rem;width:100%}
+.theme-btn{
+  background:var(--card);border:1px solid var(--border);color:var(--muted);
+  font-family:'Courier Prime',monospace;font-size:0.72rem;letter-spacing:0.04em;
+  padding:0.6rem 0.25rem;cursor:pointer;transition:all 0.15s;text-align:center;
+  touch-action:manipulation;border-radius:0;-webkit-appearance:none;line-height:1.3;
+}
+.theme-btn.selected{border-color:var(--gold);color:var(--gold);background:rgba(212,175,55,0.07)}
+
+.divider{width:100%;border:none;border-top:1px solid var(--border);margin:1.5rem 0}
+.spacer{flex:1;min-height:1rem}
+
+.look-away{font-size:1.8rem;font-family:'IM Fell English',serif;text-align:center;color:var(--muted);font-style:italic;margin:1.5rem 0 0.5rem;line-height:1.3}
+.hint{font-size:0.72rem;color:var(--muted);text-align:center;letter-spacing:0.1em;text-transform:uppercase}
+.reveal-for{font-size:0.7rem;letter-spacing:0.25em;text-transform:uppercase;color:var(--muted);text-align:center;margin-bottom:0.25rem}
+.role-badge{font-family:'IM Fell English',serif;font-size:3rem;letter-spacing:0.1em;text-align:center;margin:1.25rem 0 0.5rem;animation:revealFade 0.4s ease 0.15s both}
+.role-badge.impostor{color:var(--red)}
+.role-badge.player{color:var(--green)}
+@keyframes revealFade{from{opacity:0;transform:scale(0.95)}to{opacity:1;transform:scale(1)}}
+.word-label{font-size:0.65rem;letter-spacing:0.2em;text-transform:uppercase;color:var(--muted);margin-bottom:0.3rem;text-align:center}
+.word-reveal{
+  font-size:2.2rem;font-weight:700;letter-spacing:0.12em;text-transform:uppercase;text-align:center;
+  color:var(--text);border:1px solid var(--border);padding:0.85rem 1.5rem;
+  margin:0.25rem 0 1rem;background:rgba(255,255,255,0.02);width:100%;
+  animation:revealFade 0.4s ease 0.3s both;
+}
+.progress{width:100%;background:rgba(255,255,255,0.05);height:1px;margin-top:2rem}
+.progress-fill{height:100%;background:var(--gold);transition:width 0.3s ease}
+
+.game-meta{width:100%;display:flex;justify-content:space-between;font-size:0.7rem;color:var(--muted);letter-spacing:0.1em;text-transform:uppercase;padding-bottom:1.25rem;border-bottom:1px solid var(--border);margin-bottom:2rem}
+.speaker-label{color:var(--muted);font-size:0.7rem;letter-spacing:0.25em;text-transform:uppercase;text-align:center}
+.speaker-name{font-family:'IM Fell English',serif;font-size:4rem;text-align:center;color:var(--gold);margin:0.5rem 0;line-height:1.1}
+.instruction{color:var(--muted);font-size:0.82rem;text-align:center;max-width:300px;line-height:1.8;margin:1rem 0}
+
+.results-section{width:100%;margin:0.75rem 0}
+.results-section h3{font-size:0.68rem;letter-spacing:0.2em;text-transform:uppercase;color:var(--muted);margin-bottom:0.6rem}
+.player-tags{display:flex;flex-wrap:wrap;gap:0.3rem}
+.player-tag{padding:0.3rem 0.75rem;font-size:0.85rem;border:1px solid}
+.player-tag.imp{border-color:rgba(192,57,43,0.5);color:var(--red)}
+.player-tag.ply{border-color:rgba(39,174,96,0.35);color:var(--green)}
+</style>
+</head>
+<body>
+<div class="app">
+
+  <!-- LANDING -->
+  <div id="landing" class="screen active">
+    <div class="spacer"></div>
+    <h1>IMPOSTOR</h1>
+    <p class="subtitle">a game of deception</p>
+    <div class="spacer"></div>
+    <button class="btn" onclick="go('setup')">Play</button>
+  </div>
+
+  <!-- SETUP -->
+  <div id="setup" class="screen">
+    <h2>Setup</h2>
+    <div class="form-group">
+      <label>Number of players</label>
+      <input type="number" id="playerCount" min="3" max="20" inputmode="numeric" placeholder="3 – 20" oninput="onCountChange()">
+      <div class="error-text" id="countErr"></div>
+    </div>
+    <div class="form-group">
+      <label>Player names</label>
+      <div class="names-list" id="namesList"></div>
+      <div class="error-text" id="nameErr"></div>
+    </div>
+    <div class="form-group">
+      <label>Number of impostors</label>
+      <input type="number" id="impostorCount" min="1" max="3" inputmode="numeric" placeholder="1 – 3" oninput="validateSetup()">
+      <div class="error-text" id="impErr"></div>
+    </div>
+    <div class="form-group">
+      <div class="theme-header">
+        <span class="theme-header-label">Themes <span style="color:rgba(212,175,55,0.4);font-size:0.65rem">(one or more)</span></span>
+        <button class="theme-toggle-all" onclick="toggleAllThemes()">All / None</button>
+      </div>
+      <div class="theme-grid" id="themeGrid"></div>
+      <div class="error-text" id="themeErr"></div>
+    </div>
+    <button class="btn" id="startBtn" disabled onclick="startGame()">Start Game</button>
+    <button class="btn btn-ghost" onclick="go('landing')">Back</button>
+  </div>
+
+  <!-- ASSIGNMENT -->
+  <div id="assignment" class="screen">
+    <div id="lookAwayView" style="width:100%;display:flex;flex-direction:column;align-items:center;flex:1">
+      <div class="spacer"></div>
+      <p class="look-away" id="lookAwayText"></p>
+      <p class="hint" style="margin-top:0.5rem">Others: look away from the screen</p>
+      <div class="spacer"></div>
+      <button class="btn" onclick="showReveal()">Show My Role</button>
+    </div>
+    <div id="revealView" style="display:none;width:100%;flex-direction:column;align-items:center;flex:1">
+      <div class="spacer"></div>
+      <p class="reveal-for" id="revealFor"></p>
+      <div class="role-badge" id="roleBadge"></div>
+      <div id="wordBlock">
+        <p class="word-label">The word is</p>
+        <div class="word-reveal" id="wordReveal"></div>
+      </div>
+      <p class="hint" id="revealHint" style="margin-bottom:1rem"></p>
+      <div class="spacer"></div>
+      <button class="btn" id="nextBtn" onclick="nextAssignment()">Got It</button>
+      <div class="progress"><div class="progress-fill" id="assignProgress"></div></div>
+    </div>
+  </div>
+
+  <!-- PLAY -->
+  <div id="play" class="screen">
+    <div class="game-meta">
+      <span id="themeLabel"></span>
+      <span id="playerCountLabel"></span>
+    </div>
+    <div class="spacer"></div>
+    <p class="speaker-label">First to speak</p>
+    <p class="speaker-name" id="currentSpeaker"></p>
+    <p class="instruction">Discuss. When everyone's done talking, end the game and vote.</p>
+    <div class="spacer"></div>
+    <button class="btn btn-danger" onclick="endGame()">End Game</button>
+  </div>
+
+  <!-- GAME OVER -->
+  <div id="gameover" class="screen">
+    <div class="spacer"></div>
+    <h1 style="font-size:3.5rem">Game Over</h1>
+    <p class="subtitle" style="margin-bottom:2rem">Roles Revealed</p>
+    <div class="results-section">
+      <h3>Impostors</h3>
+      <div class="player-tags" id="impostorList"></div>
+    </div>
+    <hr class="divider">
+    <div class="results-section">
+      <h3>Players</h3>
+      <div class="player-tags" id="playerList"></div>
+    </div>
+    <div style="margin-top:1.5rem;text-align:center;width:100%">
+      <p class="word-label">The word was</p>
+      <div class="word-reveal" id="finalWord"></div>
+    </div>
+    <div class="spacer"></div>
+    <button class="btn" onclick="playAgain()">Play Again</button>
+    <button class="btn btn-ghost" onclick="go('landing')" style="margin-top:0.5rem">Main Menu</button>
+  </div>
+
+</div>
+<script>
+const THEMES={
+  Animals:["Dog","Cat","Shark","Monkey","Penguin","Lion","Elephant","Snake","Eagle","Rabbit","Dolphin","Tiger","Bear","Frog","Horse","Chicken","Turtle","Parrot","Gorilla","Fox","Deer","Crocodile","Owl","Hamster","Wolf","Panda","Zebra","Giraffe","Cheetah","Koala","Pig","Cow","Duck","Bee","Butterfly","Crab","Octopus","Flamingo","Whale","Bat"],
+  Food:["Pizza","Burger","Sushi","Ramen","Tacos","Pasta","Fries","Hotdog","Fried Chicken","Ice Cream","Sandwich","Nachos","Waffles","Steak","Dumplings","Noodles","Salad","Pancakes","Siomai","Donuts","Chocolate","Popcorn","Milk Tea","Rice","Barbecue","Adobo","Sisig","Shawarma","Egg","Bacon","Cookies","Cake","Chips","Mango","Pork Chop","Spam","Lugaw","Halo-Halo","Spaghetti","Tocino"],
+  Objects:["Phone","Laptop","Chair","Mirror","Umbrella","Headphones","Backpack","Wallet","Charger","Shoes","Watch","Sunglasses","Pillow","Notebook","Camera","Keyboard","Controller","Bottle","Earphones","Toothbrush","Jacket","Ring","Keys","Pen","Bag"],
+  Games:["Minecraft","Roblox","Mobile Legends","Valorant","Chess","Among Us","GTA","Call of Duty","Fortnite","Pokemon","Tetris","Candy Crush","FIFA","Genshin Impact","Uno","Clash of Clans","Free Fire","Mario","Dota 2","Stardew Valley","Brawl Stars","Jenga","Terraria","Clash Royale","Tekken","World of Warcraft","League of Legends","Overwatch","PUBG","Apex Legends","Resident Evil","The Sims","Subway Surfers","Temple Run","Angry Birds","Plants vs Zombies","Hearthstone","Street Fighter","Mortal Kombat","Fall Guys"],
+  Movies:["Avengers","Spider-Man","Titanic","Harry Potter","Lion King","Frozen","Moana","Interstellar","Parasite","Joker","Inception","Black Panther","Shrek","Toy Story","Dune","Doctor Strange","Thor","Fast and Furious","Inside Out","Deadpool","Encanto","Avatar","Barbie","Oppenheimer","The Batman"],
+  Shows:["Squid Game","Stranger Things","Breaking Bad","Money Heist","Wednesday","Naruto","Attack on Titan","One Piece","Friends","The Office","Demon Slayer","Jujutsu Kaisen","Black Mirror","Gossip Girl","Grey's Anatomy","Cobra Kai","Peaky Blinders","You","Emily in Paris","Suits","Dragon Ball","Death Note","Brooklyn Nine-Nine","Game of Thrones","Arcane"],
+  Jobs:["Doctor","Teacher","Police","Chef","Engineer","Nurse","Driver","Lawyer","Singer","Actor","Soldier","Farmer","Barista","Pilot","Athlete","YouTuber","Streamer","Artist","Mechanic","Programmer","Dentist","Firefighter","Security Guard","Photographer","Vlogger"],
+  Places:["Beach","Mall","School","Hospital","Airport","Restaurant","Hotel","Park","Gym","Cinema","Church","Library","Coffee Shop","Night Market","Arcade","Stadium","Convenience Store","Salon","Barbershop","Fast Food","Police Station","Bookstore","Wet Market","Theme Park","Bus Stop"],
+  Actors:["Tom Holland","Zendaya","Dwayne Johnson","Ryan Reynolds","Margot Robbie","Keanu Reeves","Chris Evans","Robert Downey Jr.","Scarlett Johansson","Will Smith","Leonardo DiCaprio","Tom Cruise","Chris Hemsworth","Hugh Jackman","Anne Hathaway","Emma Watson","Johnny Depp","Angelina Jolie","Adam Sandler","Jim Carrey","Morgan Freeman","Samuel L. Jackson","Benedict Cumberbatch","Pedro Pascal","Florence Pugh"],
+  Streamers:["MrBeast","PewDiePie","Kai Cenat","xQc","Pokimane","Ninja","Markiplier","Jacksepticeye","Dream","Technoblade","Shroud","Asmongold","Moistcr1tikal","Disguised Toast","Mizkif","Jynxzi","IShowSpeed","Yassuo","Nickeh30","Sinatraa","TenZ","Tarik","Tyler1","Faker","Adin Ross"],
+  "Music Artists":["Taylor Swift","Billie Eilish","Drake","Bad Bunny","The Weeknd","Ariana Grande","Ed Sheeran","Dua Lipa","Bruno Mars","Eminem","Rihanna","BTS","Blackpink","Kanye West","Sabrina Carpenter","IV of Spades","Post Malone","Lady Gaga","Harry Styles","Justin Bieber","Selena Gomez","Olivia Rodrigo","SZA","Kendrick Lamar","Travis Scott","Cardi B","Nicki Minaj","Adele","Coldplay","Imagine Dragons","Twenty One Pilots","Paramore","Linkin Park","Arctic Monkeys","The Strokes","Cigarettes After Sex","Ben and Ben","Cup of Joe","December Avenue","Unique Salonga"],
+  Anime:["Naruto","One Piece","Attack on Titan","Demon Slayer","Dragon Ball Z","Death Note","Bleach","Jujutsu Kaisen","Hunter x Hunter","Fullmetal Alchemist","My Hero Academia","Tokyo Ghoul","Sword Art Online","Spy x Family","Chainsaw Man","Konosuba","The Eminence in Shadow","Re:Zero","Overlord","That Time I Got Reincarnated as a Slime","No Game No Life","Black Clover","Fairy Tail","Seven Deadly Sins","Vinland Saga","Mushoku Tensei","Mob Psycho 100","One Punch Man","Steins Gate","Code Geass","Violet Evergarden","Haikyuu","Slam Dunk","Blue Lock","Neon Genesis Evangelion","Cowboy Bebop","Trigun","Inuyasha","Assassination Classroom","Danmachi"]
+};
+
+let state={selectedThemes:new Set(),players:[],impostorCount:1,word:'',theme:'',assignIdx:0};
+
+function go(id){
+  document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  window.scrollTo(0,0);
+}
+
+function buildThemeGrid(){
+  const g=document.getElementById('themeGrid');g.innerHTML='';
+  Object.keys(THEMES).forEach(t=>{
+    const b=document.createElement('button');
+    b.className='theme-btn'+(state.selectedThemes.has(t)?' selected':'');
+    b.textContent=t;
+    b.onclick=()=>{
+      if(state.selectedThemes.has(t)){state.selectedThemes.delete(t);b.classList.remove('selected');}
+      else{state.selectedThemes.add(t);b.classList.add('selected');}
+      validateSetup();
+    };
+    g.appendChild(b);
+  });
+}
+
+function toggleAllThemes(){
+  const all=Object.keys(THEMES);
+  if(state.selectedThemes.size===all.length){state.selectedThemes.clear();}
+  else{all.forEach(t=>state.selectedThemes.add(t));}
+  buildThemeGrid();validateSetup();
+}
+
+function onCountChange(){
+  const v=parseInt(document.getElementById('playerCount').value)||0;
+  const err=document.getElementById('countErr');
+  err.textContent=v&&(v<3||v>20)?(v<3?'Minimum 3 players':'Maximum 20 players'):'';
+  if(v>=3&&v<=20)buildNameFields(v);
+  validateSetup();
+}
+
+function buildNameFields(n){
+  const list=document.getElementById('namesList');
+  const existing=[...list.querySelectorAll('input')].map(i=>i.value);
+  list.innerHTML='';
+  for(let i=0;i<n;i++){
+    const row=document.createElement('div');row.className='name-row';
+    row.innerHTML=`<span class="name-num">${i+1}</span><input type="text" placeholder="Player ${i+1}" inputmode="text" autocomplete="off" autocorrect="off" autocapitalize="words" oninput="validateSetup()" value="${existing[i]||''}">`;
+    list.appendChild(row);
+  }
+}
+
+function validateSetup(){
+  const pc=parseInt(document.getElementById('playerCount').value)||0;
+  const ic=parseInt(document.getElementById('impostorCount').value)||0;
+  const names=[...document.querySelectorAll('#namesList input')].map(i=>i.value.trim());
+  const allFilled=names.length>=3&&names.every(n=>n!=='');
+  const unique=new Set(names.map(n=>n.toLowerCase())).size===names.length;
+  document.getElementById('nameErr').textContent=(!unique&&allFilled)?'Names must be unique':'';
+  let impMsg='';
+  if(ic&&(ic<1||ic>3))impMsg='Must be 1–3';
+  else if(ic&&ic>=pc)impMsg='Must be less than player count';
+  document.getElementById('impErr').textContent=impMsg;
+  document.getElementById('themeErr').textContent=state.selectedThemes.size===0?'Select at least one theme':'';
+  const valid=pc>=3&&pc<=20&&allFilled&&unique&&ic>=1&&ic<=3&&ic<pc&&state.selectedThemes.size>0;
+  document.getElementById('startBtn').disabled=!valid;
+}
+
+function startGame(){
+  const pc=parseInt(document.getElementById('playerCount').value);
+  const ic=parseInt(document.getElementById('impostorCount').value);
+  const names=[...document.querySelectorAll('#namesList input')].map(i=>i.value.trim());
+  const themes=[...state.selectedThemes];
+  const theme=themes[Math.floor(Math.random()*themes.length)];
+  const words=THEMES[theme];
+  const word=words[Math.floor(Math.random()*words.length)];
+  const idxs=new Set();
+  while(idxs.size<ic)idxs.add(Math.floor(Math.random()*pc));
+  state.players=names.map((name,i)=>({name,isImpostor:idxs.has(i),word:idxs.has(i)?null:word}));
+  state.impostorCount=ic;state.word=word;state.theme=theme;state.assignIdx=0;
+  go('assignment');showLookAway();
+}
+
+function showLookAway(){
+  const p=state.players[state.assignIdx];
+  document.getElementById('lookAwayText').textContent='Pass to '+p.name;
+  document.getElementById('lookAwayView').style.display='flex';
+  document.getElementById('revealView').style.display='none';
+}
+
+function showReveal(){
+  const p=state.players[state.assignIdx];
+  document.getElementById('revealFor').textContent=p.name.toUpperCase();
+  const rb=document.getElementById('roleBadge');
+  const wb=document.getElementById('wordBlock');
+  if(p.isImpostor){
+    rb.textContent='IMPOSTOR';rb.className='role-badge impostor';
+    wb.style.display='none';
+    document.getElementById('revealHint').textContent='Everyone else has the word. Blend in.';
+  }else{
+    rb.textContent='PLAYER';rb.className='role-badge player';
+    document.getElementById('wordReveal').textContent=p.word;
+    wb.style.display='block';
+    document.getElementById('revealHint').textContent="Memorize it. Don't show anyone.";
+  }
+  const pct=((state.assignIdx+1)/state.players.length*100).toFixed(0);
+  document.getElementById('assignProgress').style.width=pct+'%';
+  document.getElementById('nextBtn').textContent=state.assignIdx===state.players.length-1?'Start Game':'Got It';
+  document.getElementById('lookAwayView').style.display='none';
+  document.getElementById('revealView').style.display='flex';
+}
+
+function nextAssignment(){
+  state.assignIdx++;
+  if(state.assignIdx>=state.players.length){startPlay();return;}
+  showLookAway();
+}
+
+function startPlay(){
+  const start=state.players[Math.floor(Math.random()*state.players.length)];
+  document.getElementById('themeLabel').textContent=state.theme;
+  document.getElementById('playerCountLabel').textContent=state.players.length+' players';
+  document.getElementById('currentSpeaker').textContent=start.name;
+  go('play');
+}
+
+function endGame(){
+  const imps=state.players.filter(p=>p.isImpostor);
+  const plys=state.players.filter(p=>!p.isImpostor);
+  document.getElementById('impostorList').innerHTML=imps.map(p=>`<span class="player-tag imp">${p.name}</span>`).join('');
+  document.getElementById('playerList').innerHTML=plys.map(p=>`<span class="player-tag ply">${p.name}</span>`).join('');
+  document.getElementById('finalWord').textContent=state.word;
+  go('gameover');
+}
+
+function playAgain(){
+  const names=state.players.map(p=>p.name);
+  const ic=state.impostorCount;
+  const prevThemes=new Set(state.selectedThemes);
+  go('setup');
+  state.selectedThemes=prevThemes;
+  buildThemeGrid();
+  document.getElementById('playerCount').value=names.length;
+  document.getElementById('impostorCount').value=ic;
+  buildNameFields(names.length);
+  setTimeout(()=>{
+    const inputs=[...document.querySelectorAll('#namesList input')];
+    names.forEach((n,i)=>{if(inputs[i])inputs[i].value=n;});
+    validateSetup();
+  },30);
+}
+
+buildThemeGrid();
+</script>
+</body>
+</html>
